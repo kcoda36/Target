@@ -152,19 +152,20 @@ async function initAudio() {
     }
 }
 
-function checkAudioLevel() {
-    if (!audioInitialized || !analyser) return false;
+function updateAudioLevel() {
+    if (!audioInitialized || !analyser) return 0;
     
     const dataArray = new Uint8Array(analyser.frequencyBinCount);
     analyser.getByteFrequencyData(dataArray);
     
     // Use peak volume for detecting sharp sounds like claps
     const max = Math.max(...dataArray);
-    const normalizedPeak = max / 255;
-    
+    return max / 255;
+}
+
+function checkAudioSpike(currentLevel) {
     // Detect a SPIKE - sudden increase in volume
-    const spike = normalizedPeak - previousAudioLevel;
-    previousAudioLevel = normalizedPeak * 0.9; // Decay previous level quickly
+    const spike = currentLevel - previousAudioLevel;
     
     // Trigger on loud spikes (sudden loud sounds like claps)
     return spike > AUDIO_THRESHOLD;
@@ -236,12 +237,20 @@ function explodeTarget() {
 function animate() {
     requestAnimationFrame(animate);
     
-    // Check for loud noise (with cooldown to prevent continuous triggering)
+    // ALWAYS track audio levels (prevents stale previousAudioLevel)
+    const currentAudioLevel = updateAudioLevel();
+    
+    // Check for loud noise spike (only when target is visible and cooldown passed)
     const now = Date.now();
-    if (!isExploding && (now - lastExplosionTime) > COOLDOWN_TIME && checkAudioLevel()) {
+    const cooldownPassed = (now - lastExplosionTime) > COOLDOWN_TIME;
+    
+    if (!isExploding && cooldownPassed && checkAudioSpike(currentAudioLevel)) {
         lastExplosionTime = now;
         explodeTarget();
     }
+    
+    // Update previous audio level with decay (always, even during explosions)
+    previousAudioLevel = currentAudioLevel * 0.9;
     
     // Update and draw particles
     if (isExploding && particles.length > 0) {
