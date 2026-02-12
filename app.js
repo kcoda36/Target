@@ -12,6 +12,7 @@ let isExploding = false;
 let audioContext, analyser, microphone;
 let audioInitialized = false;
 let lastExplosionTime = 0;
+let previousAudioLevel = 0;
 
 // Initialize on load
 window.addEventListener('load', init);
@@ -161,8 +162,12 @@ function checkAudioLevel() {
     const max = Math.max(...dataArray);
     const normalizedPeak = max / 255;
     
-    // Trigger on loud peaks (claps, shouts)
-    return normalizedPeak > AUDIO_THRESHOLD;
+    // Detect a SPIKE - sudden increase in volume
+    const spike = normalizedPeak - previousAudioLevel;
+    previousAudioLevel = normalizedPeak * 0.9; // Decay previous level quickly
+    
+    // Trigger on loud spikes (sudden loud sounds like claps)
+    return spike > AUDIO_THRESHOLD;
 }
 
 function explodeTarget() {
