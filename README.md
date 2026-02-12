@@ -34,6 +34,9 @@ An interactive pixelated target that explodes when touched or when a loud noise 
 - Audio detection is initialized on the first click/tap for browser security reasons
 - The target automatically scales to fit 60% of your screen's smallest dimension
 - In fullscreen mode, the target expands to fit the entire screen
+- **Audio detection has a 12-second cooldown** to prevent continuous triggering
+- Click/tap triggers work anytime the target is visible (no cooldown)
+- Audio threshold is tuned to detect sharp, loud noises (claps, shouts) while ignoring ambient noise
 
 ## Browser Compatibility
 

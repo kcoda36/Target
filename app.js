@@ -2,6 +2,7 @@
 const PIXEL_SIZE = 40;
 const AUDIO_THRESHOLD = 0.3; // Threshold for loud noise detection
 const TARGET_RINGS = 5; // Number of rings in the target
+const COOLDOWN_TIME = 12000; // 12 seconds cooldown before next audio detection
 
 // State
 let canvas, ctx;
@@ -10,6 +11,7 @@ let particles = [];
 let isExploding = false;
 let audioContext, analyser, microphone;
 let audioInitialized = false;
+let lastExplosionTime = 0;
 
 // Initialize on load
 window.addEventListener('load', init);
@@ -155,17 +157,19 @@ function checkAudioLevel() {
     const dataArray = new Uint8Array(analyser.frequencyBinCount);
     analyser.getByteFrequencyData(dataArray);
     
-    // Calculate average volume
-    const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
-    const normalizedVolume = average / 255;
+    // Use peak volume for detecting sharp sounds like claps
+    const max = Math.max(...dataArray);
+    const normalizedPeak = max / 255;
     
-    return normalizedVolume > AUDIO_THRESHOLD;
+    // Trigger on loud peaks (claps, shouts)
+    return normalizedPeak > AUDIO_THRESHOLD;
 }
 
 function explodeTarget() {
     if (isExploding) return;
     
     isExploding = true;
+    lastExplosionTime = Date.now();
     
     // Create particles from the target pixels
     const pixelCount = Math.floor(canvas.width / PIXEL_SIZE);
@@ -227,8 +231,10 @@ function explodeTarget() {
 function animate() {
     requestAnimationFrame(animate);
     
-    // Check for loud noise
-    if (!isExploding && checkAudioLevel()) {
+    // Check for loud noise (with cooldown to prevent continuous triggering)
+    const now = Date.now();
+    if (!isExploding && (now - lastExplosionTime) > COOLDOWN_TIME && checkAudioLevel()) {
+        lastExplosionTime = now;
         explodeTarget();
     }
     
