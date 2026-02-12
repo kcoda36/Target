@@ -1,0 +1,92 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #000;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100vw;
+}
+
+#container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+
+#targetCanvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+}
+
+#pointsDisplay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 200px;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    line-height: 1.2;
+    z-index: 10;
+    pointer-events: none;
+    animation: fadeInScale 0.5s ease-out;
+}
+
+#pointsDisplay.hidden {
+    display: none;
+}
+
+@keyframes fadeInScale {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+#fullscreenBtn {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    padding: 15px 30px;
+    font-size: 18px;
+    font-weight: bold;
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 3px solid #fff;
+    color: #000;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    transition: all 0.3s ease;
+    z-index: 5;
+}
+
+#fullscreenBtn:hover {
+    background-color: #fff;
+    transform: scale(1.1);
+}
+
+#fullscreenBtn:active {
+    transform: scale(0.95);
+}
+
+:fullscreen #fullscreenBtn,
+:-webkit-full-screen #fullscreenBtn,
+:-moz-full-screen #fullscreenBtn {
+    display: none;
+}

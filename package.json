@@ -1,0 +1,16 @@
+{
+  "name": "target-shooter",
+  "version": "1.0.0",
+  "description": "Interactive pixelated target web app",
+  "main": "index.js",
+  "scripts": {
+    "start": "npx http-server -p 3000 -o",
+    "https": "node server.js"
+  },
+  "keywords": ["target", "game", "web"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
